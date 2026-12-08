@@ -36,12 +36,29 @@ pub fn restore() -> anyhow::Result<()> {
 }
 
 pub fn draw(f: &mut Frame, app: &App) {
-    let [log_area, prompt_area, status_area] = Layout::vertical([
+    let [title_area, log_area, prompt_area, status_area] = Layout::vertical([
+        Constraint::Length(1), // title bar propio: dots mac + marca
         Constraint::Min(0),
         Constraint::Length(1),
         Constraint::Length(1),
     ])
     .areas(f.area());
+
+    // Title bar propio: dots tipo mac (clic: cerrar/min/max) + marca.
+    // Columnas 1/3/5 son las zonas clickeables (ver app.rs on_click).
+    f.render_widget(
+        Line::from(vec![
+            Span::raw(" "),
+            Span::styled("●", Style::new().fg(Color::Red)),
+            Span::raw(" "),
+            Span::styled("●", Style::new().fg(Color::Yellow)),
+            Span::raw(" "),
+            Span::styled("●", Style::new().fg(Color::Green)),
+            Span::raw("  "),
+            Span::styled("maxsh", Style::new().dim()),
+        ]),
+        title_area,
+    );
 
     // Log con scroll: scroll=0 significa pegado al final (comportamiento
     // natural de consola); PageUp lo sube.
@@ -71,7 +88,7 @@ pub fn draw(f: &mut Frame, app: &App) {
         Line::from(vec![
             Span::styled(" NORMAL ", Style::new().bg(Color::Green).fg(Color::Black).add_modifier(Modifier::BOLD)),
             Span::raw("  "),
-            Span::styled("↑/↓ historial · PgUp/PgDn scroll · Ctrl+L limpiar · Ctrl+C salir", Style::new().dim()),
+            Span::styled("↑/↓ historial · PgUp/PgDn scroll · Ctrl+L limpiar · F9 min · F10 max · Ctrl+C salir", Style::new().dim()),
         ]),
         status_area,
     );

@@ -4,6 +4,50 @@
 //! `MAXSH_NO_WINDOW=1` desactiva (para tests con pipes).
 
 #[cfg(windows)]
+fn find_maxsh_window() -> winapi::shared::windef::HWND {
+    use winapi::um::winuser::FindWindowW;
+    // La ventana de WT que aloja maxsh tiene título "maxsh" (perfil con
+    // suppressApplicationTitle). Suficiente para v1; si hay varias ventanas
+    // de maxsh, toma la primera.
+    let title: Vec<u16> = "maxsh".encode_utf16().chain(std::iter::once(0)).collect();
+    unsafe { FindWindowW(std::ptr::null(), title.as_ptr()) }
+}
+
+/// Minimiza la ventana de la terminal que aloja a maxsh.
+#[cfg(windows)]
+pub fn minimize_window() {
+    use winapi::um::winuser::{ShowWindow, SW_MINIMIZE};
+    unsafe {
+        let hwnd = find_maxsh_window();
+        if !hwnd.is_null() {
+            ShowWindow(hwnd, SW_MINIMIZE);
+        }
+    }
+}
+
+/// Maximiza o restaura la ventana de la terminal que aloja a maxsh.
+#[cfg(windows)]
+pub fn toggle_maximize_window() {
+    use winapi::um::winuser::{IsZoomed, ShowWindow, SW_MAXIMIZE, SW_RESTORE};
+    unsafe {
+        let hwnd = find_maxsh_window();
+        if hwnd.is_null() {
+            return;
+        }
+        if IsZoomed(hwnd) != 0 {
+            ShowWindow(hwnd, SW_RESTORE);
+        } else {
+            ShowWindow(hwnd, SW_MAXIMIZE);
+        }
+    }
+}
+
+#[cfg(not(windows))]
+pub fn minimize_window() {}
+#[cfg(not(windows))]
+pub fn toggle_maximize_window() {}
+
+#[cfg(windows)]
 pub fn open_own_window() {
     use winapi::um::wincon::GetConsoleProcessList;
 

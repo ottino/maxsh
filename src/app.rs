@@ -45,6 +45,7 @@ impl App {
             }
             match event::read()? {
                 Event::Key(k) if k.kind == KeyEventKind::Press => self.on_key(k),
+                Event::Mouse(m) => self.on_mouse(m),
                 _ => {}
             }
             if self.exit {
@@ -84,6 +85,8 @@ impl App {
             KeyCode::Down => self.hist_next(),
             KeyCode::PageUp => self.scroll = self.scroll.saturating_add(5),
             KeyCode::PageDown => self.scroll = self.scroll.saturating_sub(5),
+            KeyCode::F(9) => crate::window::minimize_window(),
+            KeyCode::F(10) => crate::window::toggle_maximize_window(),
             KeyCode::Home => self.scroll = u16::MAX,
             KeyCode::End => self.scroll = 0,
             KeyCode::Char(c) => {
@@ -121,6 +124,22 @@ impl App {
                 }
             }
             Err(e) => self.push_err(&e.to_string()),
+        }
+    }
+
+    fn on_mouse(&mut self, m: crossterm::event::MouseEvent) {
+        use crossterm::event::{MouseButton, MouseEventKind};
+        if m.kind != MouseEventKind::Down(MouseButton::Left) {
+            return;
+        }
+        // Title bar propio (ui.rs): fila 0, dots en columnas 1/3/5.
+        if m.row == 0 {
+            match m.column {
+                1 => self.exit = true,                        // rojo
+                3 => crate::window::minimize_window(),        // amarillo
+                5 => crate::window::toggle_maximize_window(), // verde
+                _ => {}
+            }
         }
     }
 
