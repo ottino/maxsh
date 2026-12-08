@@ -25,7 +25,13 @@ pub fn open_own_window() {
         // -d mantiene el directorio actual; MAXSH_NO_WINDOW opta fuera.
         let cwd = std::env::current_dir().ok();
         let spawned = {
-            let mut args: Vec<String> = vec!["-w".into(), "new".into(), "-p".into(), "maxsh".into()];
+            let mut args: Vec<String> = vec![
+                "-w".into(),
+                "new".into(),
+                "-f".into(), // focus mode: sin pestañas ni title bar
+                "-p".into(),
+                "maxsh".into(),
+            ];
             if let Some(c) = &cwd {
                 args.push("-d".into());
                 args.push(c.to_string_lossy().into_owned());
