@@ -1,6 +1,7 @@
-//! maxsh — consola personal. H2: TUI full-screen (ratatui).
+﻿//! maxsh — consola personal. H2: TUI full-screen (ratatui).
 
 mod app;
+mod config;
 mod pwsh;
 mod repl;
 mod ui;

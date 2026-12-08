@@ -1,0 +1,28 @@
+﻿# maxsh.toml - ejemplo de configuracion (copiar a ./maxsh.toml o ~/.maxsh/maxsh.toml)
+#
+# Orden de carga: ./maxsh.toml (cwd) pisa ~/.maxsh/maxsh.toml, clave por clave.
+# Si no existe ningun archivo, maxsh arranca igual con defaults vacios.
+
+# ------------------------------------------------------------------
+# [keybinds]: accion nombrada -> tecla (se aplica desde la tarea 2.2).
+# Formato de tecla: <modificador>+<tecla>, ej: ctrl+l, alt+k, f9.
+# ------------------------------------------------------------------
+[keybinds]
+# limpiar el log de la sesion
+clear = "ctrl+l"
+# salir de maxsh
+exit = "ctrl+c"
+# TODO(2.2): lista final de acciones nombradas.
+
+# ------------------------------------------------------------------
+# [alias]: nombre corto -> comando completo (se aplica desde la 2.3).
+# El alias se expande antes de que el executor resuelva el comando.
+# ------------------------------------------------------------------
+[alias]
+gs = "git status -sb"
+ga = "git add"
+ll = "ls -la"
+build = "cargo build --release"
+
+# Un TOML invalido no corta el arranque: maxsh ignora ese archivo y
+# muestra el problema en su log al iniciar.

@@ -8,11 +8,14 @@ use ratatui::DefaultTerminal;
 
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 
+use crate::config::MaxshConfig;
 use crate::repl::Context;
 use crate::ui;
 
 pub struct App {
     pub ctx: Context,
+    /// Config cargada de maxsh.toml (disponible para 2.2 keybinds y 2.3 alias).
+    pub config: MaxshConfig,
     /// Log de la sesión (líneas ratatui, estilizadas).
     pub log: Vec<Line<'static>>,
     pub input: String,
@@ -21,21 +24,38 @@ pub struct App {
     exit: bool,
     /// Índice en el historial mientras navegás con ↑/↓. None = editando.
     hist_idx: Option<usize>,
+    /// Problema de config detectado al cargar (se avisa en el log al arrancar).
+    config_warning: Option<String>,
 }
 
 impl App {
     pub fn new() -> Self {
+        // La config se carga antes del loop: keybinds (2.2) y alias (2.3)
+        // la consumirán desde aquí. Nunca falla el arranque.
+        let (config, problema) = MaxshConfig::load();
         Self {
             ctx: Context::new(),
+            config,
             log: Vec::new(),
             input: String::new(),
             scroll: 0,
             exit: false,
             hist_idx: None,
+            config_warning: problema,
         }
     }
 
     pub fn run(mut self, terminal: &mut DefaultTerminal) -> anyhow::Result<()> {
+        if let Some(problema) = self.config_warning.take() {
+            self.push_err(&format!("maxsh.toml: {problema}"));
+        }
+        if !self.config.alias.is_empty() || !self.config.keybinds.is_empty() {
+            self.push_dim(&format!(
+                "config: {} alias, {} keybinds cargados",
+                self.config.alias.len(),
+                self.config.keybinds.len()
+            ));
+        }
         self.push_dim("maxsh v0.1.0 · TUI · Ctrl+C para salir");
         loop {
             terminal.draw(|frame| ui::draw(frame, &self))?;

@@ -68,7 +68,10 @@ impl Pwsh {
                     let mut line = String::new();
                     match reader.read_line(&mut line) {
                         Ok(0) | Err(_) => break,
-                        Ok(_) => tail.lock().unwrap().push_str(&line),
+                        Ok(_) => tail
+                            .lock()
+                            .unwrap_or_else(|p| p.into_inner())
+                            .push_str(&line),
                     }
                 }
             });
@@ -105,7 +108,12 @@ impl Pwsh {
             if let Some(code) = trimmed.strip_prefix(&marker) {
                 return Ok(PwshResult {
                     output,
-                    stderr: std::mem::take(&mut *self.stderr_buf.lock().unwrap()),
+                    stderr: std::mem::take(
+                        &mut *self
+                            .stderr_buf
+                            .lock()
+                            .unwrap_or_else(|p| p.into_inner()),
+                    ),
                     exit: code.trim().parse::<i32>().ok(),
                 });
             }

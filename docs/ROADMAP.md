@@ -22,7 +22,7 @@ Marca con `[x]` al completar. Cada tarea completada = un commit.
 
 Prioridad: lo que se siente en cada minuto de uso.
 
-- [ ] **2.1** (M) Config `maxsh.toml`: carga + estructura `[keybinds]` y `[alias]`
+- [x] **2.1** (M) Config `maxsh.toml`: carga + estructura `[keybinds]` y `[alias]`
 - [ ] **2.2** (M) Sistema de keybinds: acciones nombradas ← teclas de config
 - [ ] **2.3** (S) Alias: mapeo pre-executor (`gs` → `git status -sb`)
 - [ ] **2.4** (M) Autocompletado fuzzy del historial: ghost text gris + Tab acepta
