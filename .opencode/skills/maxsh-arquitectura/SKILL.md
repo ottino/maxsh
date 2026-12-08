@@ -60,6 +60,11 @@ en arranque.
    conoce atajos fijos, solo acciones nombradas.
 7. **Windows primero.** No abstraer multiplataforma hasta que exista necesidad
    real.
+8. **Ruta visual por niveles** (decidido 2026-12-08): Nivel 1 = TUI full-screen
+   ratatui (interior 100% propio), Nivel 2 = lanzamiento en ventana propia de
+   Windows Terminal con perfil custom a futuro. La GUI 100% propia (egui/
+   winit, estilo Warp) queda **pospuesta** y se re-evalúa después de H5.
+   El executor y el smart layer no dependen de esta decisión.
 
 ## Estructura del repo
 

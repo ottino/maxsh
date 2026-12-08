@@ -22,15 +22,22 @@ pub fn open_own_window() {
         let Ok(exe) = std::env::current_exe() else { return };
         let Some(exe_str) = exe.to_str() else { return };
 
-        // `start "" ruta` abre consola nueva para el hijo; el cmd intermedio
-        // hereda nuestra consola, así que no parpadea ninguna ventana extra.
-        let spawned = std::process::Command::new("cmd")
-            .args(["/C", "start", "", exe_str])
-            .spawn();
+        // Preferimos Windows Terminal (nivel 2 del plan visual): ventana
+        // moderna con su chrome. Si no existe, conhost clásico vía `start`.
+        // `--` evita que wt interprete flags de maxsh. -w new = ventana nueva,
+        // así el shell padre queda libre.
+        let spawned = std::process::Command::new("wt")
+            .args(["-w", "new", "nt", "--", exe_str])
+            .spawn()
+            .or_else(|_| {
+                std::process::Command::new("cmd")
+                    .args(["/C", "start", "", exe_str])
+                    .spawn()
+            });
         if spawned.is_ok() {
             std::process::exit(0);
         }
-        // cmd/start falló: degradamos a ejecutar en la consola actual.
+        // Todo falló: degradamos a ejecutar en la consola actual.
     }
 }
 

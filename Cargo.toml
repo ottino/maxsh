@@ -6,4 +6,5 @@ edition = "2024"
 [dependencies]
 anyhow = "1"
 crossterm = "0.29"
+ratatui = "0.30"
 winapi = { version = "0.3", features = ["wincon"] }
